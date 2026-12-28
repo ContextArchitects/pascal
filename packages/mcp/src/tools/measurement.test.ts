@@ -66,10 +66,9 @@ describe('measurement()', () => {
         io: 'input',
       },
     )
-    const json = JSON.stringify(schema)
-    expect(json).toContain('anyOf')
-    expect(json).toContain('number')
-    expect(json).toContain('string')
+    // zod 4.6 writes the union as a `type` list; earlier versions wrote `anyOf`.
+    const { type, anyOf } = schema as { type?: string[]; anyOf?: { type: string }[] }
+    expect(type ?? anyOf?.map((s) => s.type)).toEqual(['number', 'string'])
     expect((schema as { description?: string }).description).toContain('natural-language')
   })
 })
